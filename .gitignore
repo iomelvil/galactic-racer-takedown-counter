@@ -1,0 +1,11 @@
+# Recordings can include voice chat, so keep them out of the repo
+captures/
+templates/
+*.wav
+takedowns.json
+
+build/
+dist/
+build_env/
+*.spec
+__pycache__/

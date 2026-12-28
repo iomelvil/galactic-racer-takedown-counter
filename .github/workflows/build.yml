@@ -1,0 +1,41 @@
+# Builds TakedownCounter.exe on Windows.
+# Publishing a release (tag like v1.0) attaches the .exe to it.
+name: Build exe
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install numpy PyAudioWPatch pyinstaller
+      - name: Build
+        run: python -m PyInstaller --noconfirm --clean --onefile --console --name TakedownCounter --collect-all pyaudiowpatch --hidden-import _portaudiowpatch --add-data "takedown_sound.npy;." takedown_counter.py
+      - name: Check the exe finds a takedown
+        shell: bash
+        run: |
+          python -c "import numpy as np, takedown_counter as t; p = np.load('takedown_sound.npy'); x = np.random.default_rng(0).normal(0, 0.005, 48000 * 6); x[96000:96000 + len(p)] += p / abs(p).max() * 0.3; t.write_wav('check.wav', x)"
+          ./dist/TakedownCounter.exe --test check.wav | tee result.txt
+          grep -q "^1 match(es)" result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TakedownCounter
+          path: dist/TakedownCounter.exe
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" dist/TakedownCounter.exe --clobber
