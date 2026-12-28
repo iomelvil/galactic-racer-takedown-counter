@@ -60,6 +60,10 @@ The copy was made by lining up 8 recorded takedowns to the exact sample and aver
 
 In the one 4-minute race recording it was checked against, the two takedowns scored 0.62 and 0.83, and nothing else scored above 0.11.
 
+Screenshot of the sound extraction process
+<img width="2497" height="1088" alt="image" src="https://github.com/user-attachments/assets/c147855f-bfd9-41b1-8ba5-ac53d349bcd6" />
+
+
 ## Run it with Python
 
 ```
