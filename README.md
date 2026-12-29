@@ -25,7 +25,8 @@ The .exe is not signed, so Windows may show "Windows protected your PC". If you'
 |---|---|
 | F6 | Subtract 1 |
 | F7 | Add 1 |
-| F8 | Reset the race count (the total is kept) |
+| F8 (tap) | Reset the race count (the total is kept) |
+| F8 (hold 2 seconds) | Reset the race count and the total |
 | F9 | Save the last 30 seconds of audio to `captures` |
 
 The total is saved in `takedowns.json`, next to the program.
