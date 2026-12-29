@@ -1,5 +1,8 @@
 # Galactic Racer Takedown Counter
 
+<img width="2559" height="1439" alt="image" src="https://github.com/user-attachments/assets/f897ce52-f4e2-4689-b65b-598da20a3cf9" />
+
+
 Counts your takedowns in *Star Wars: Galactic Racer* by listening for the takedown sound, and shows the count on top of the game. Windows 10/11.
 
 It only listens to your PC's audio and draws its own window. It does not touch the game's files or memory.
