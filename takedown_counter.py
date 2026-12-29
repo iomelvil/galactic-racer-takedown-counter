@@ -27,7 +27,8 @@ TEACH IT THE SOUND (once)
 
 HOTKEYS
     F6  subtract 1      F7  add 1
-    F8  reset the race count (the total is kept)
+    F8  tap: reset the race count (the total is kept)
+        hold 2 seconds: reset the race count and the total
     F9  save the last 30 seconds of audio
 
 NO SOUND?
@@ -67,6 +68,7 @@ TEMPLATES = HERE / "templates"
 CAPTURES = HERE / "captures"
 STATE = HERE / "takedowns.json"
 CAPTURE_SECONDS = 30
+HOLD_SECONDS = 2             # hold F8 this long to reset the total too
 
 
 # ---------------------------------------------------------------- audio files
@@ -534,13 +536,35 @@ def run(args):
     note = {"text": "" if detector.templates else "no sound taught yet"}
     if args.record:
         note["text"] = "recording"
+    usual = note["text"]                 # what to go back to after a message
 
     def draw():
         big.config(text=f"TAKEDOWNS {race}")
         small.config(text=note.get("sound") or note["text"] or f"total {total}")
 
     def clear_note():
-        note["text"] = ""
+        note["text"] = usual
+        draw()
+
+    def save_total():
+        try:
+            STATE.write_text(json.dumps({"total": total}))
+        except OSError:
+            pass                        # folder is read-only: count still works
+
+    def check_hold(started):
+        """Runs while F8 is down; clears the total once it's held long enough."""
+        nonlocal race, total
+        if not user32.GetAsyncKeyState(0x77) & 0x8000:
+            return                      # let go early: only the race was reset
+        if time.monotonic() - started < HOLD_SECONDS:
+            root.after(50, check_hold, started)
+            return
+        race = total = 0
+        save_total()
+        print("Race and total reset")
+        note["text"] = "total reset"
+        root.after(2000, clear_note)
         draw()
 
     def poll():
@@ -555,6 +579,7 @@ def run(args):
                 race, total = race - 1, max(0, total - 1)
             elif e == "reset":
                 race = 0
+                root.after(50, check_hold, time.monotonic())
             elif e == "capture":
                 CAPTURES.mkdir(exist_ok=True)
                 path = CAPTURES / time.strftime("capture_%Y%m%d_%H%M%S.wav")
@@ -570,10 +595,7 @@ def run(args):
                 note["sound"] = ""
             elif e == "audio_error":
                 note["sound"] = "audio error: see console"
-            try:
-                STATE.write_text(json.dumps({"total": total}))
-            except OSError:
-                pass                    # folder is read-only: count still works
+            save_total()
             draw()
         root.after(50, poll)
 
