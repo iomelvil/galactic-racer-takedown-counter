@@ -19,7 +19,7 @@ The .exe is not signed, so Windows may show "Windows protected your PC". If you'
 
 1. In the game's display settings, choose **Borderless** or **Windowed**. Exclusive Fullscreen can hide the counter.
 2. Connect your headset or speakers, then start the counter.
-3. A console window opens, and `TAKEDOWNS 0` appears at the top left of your main screen. Keep the console open.
+3. A console window opens. Keep it open, and switch to the game: `TAKEDOWNS 0` appears at the top left of your main screen. The counter hides when you switch to another window.
 4. When the game makes sound, the console says `Hearing sound on: ...`.
 5. Race. The number flashes red and goes up with each takedown.
 6. To quit, close the console window.
@@ -46,13 +46,14 @@ Add these after the program name in a terminal, for example `.\TakedownCounter.e
 | `--size 32` | Text size |
 | `--device headset` | Only listen to outputs with "headset" in the name |
 | `--threshold 0.30` | Lower it if takedowns are missed, raise it if it counts too many |
+| `--always-show` | Show the counter even when the game isn't the active window |
 | `--record` | Save the whole session's audio to `captures` |
 | `--test file.wav` | Check a recording instead of listening live |
 
 ## Troubleshooting
 
 - **NO SOUND HEARD:** nothing is playing, or your headset was connected after the counter started. Restart the counter.
-- **Counter not visible:** switch the game to Borderless or Windowed.
+- **Counter not visible:** it only shows while the game is the active window, so click into the game. If it's still missing, switch the game to Borderless or Windowed, or try `--always-show`.
 - **Listening to the wrong output:** use `--device` with part of your headset's name.
 - **Stopped counting after a game update:** the sound may have changed. See [Teaching it a new sound](#teaching-it-a-new-sound).
 

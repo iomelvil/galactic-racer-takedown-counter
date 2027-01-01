@@ -31,6 +31,10 @@ HOTKEYS
         hold 2 seconds: reset the race count and the total
     F9  save the last 30 seconds of audio
 
+OVERLAY
+    It only appears while the game is the active window. Counting continues
+    when it is hidden. Use --always-show to see it all the time.
+
 NO SOUND?
     The console prints "Hearing sound on: ..." once it hears something, and the
     overlay says NO SOUND HEARD if everything is quiet for 5 seconds.
@@ -68,6 +72,8 @@ TEMPLATES = HERE / "templates"
 CAPTURES = HERE / "captures"
 STATE = HERE / "takedowns.json"
 CAPTURE_SECONDS = 30
+GAME_TITLE = "galactic racer"  # the overlay only shows while this window is active
+GAME_CLASS = "UnrealWindow"
 HOLD_SECONDS = 2             # hold F8 this long to reset the total too
 
 
@@ -487,6 +493,16 @@ def hotkey_loop(events):
             events.put(keys[msg.wParam][1])
 
 
+def game_is_active(user32):
+    """True if the window you're using is the game. Only reads its title and type."""
+    import ctypes
+    hwnd = user32.GetForegroundWindow()
+    title, kind = ctypes.create_unicode_buffer(256), ctypes.create_unicode_buffer(256)
+    user32.GetWindowTextW(hwnd, title, 256)
+    user32.GetClassNameW(hwnd, kind, 256)
+    return kind.value == GAME_CLASS and GAME_TITLE in title.value.lower()
+
+
 def run(args):
     import ctypes
     import tkinter as tk
@@ -599,14 +615,28 @@ def run(args):
             draw()
         root.after(50, poll)
 
+    def follow_game():
+        """Show the overlay with the game, hide it otherwise. Never takes focus."""
+        show = args.always_show or game_is_active(user32)
+        if show != bool(user32.IsWindowVisible(hwnd)):
+            user32.ShowWindow(hwnd, 8 if show else 0)      # 8: show, don't activate
+            if show:
+                root.attributes("-topmost", True)
+                root.lift()
+        root.after(200, follow_game)
+
     def stay_on_top():
-        root.attributes("-topmost", True)
-        root.lift()
+        if user32.IsWindowVisible(hwnd):
+            root.attributes("-topmost", True)
+            root.lift()
         root.after(2000, stay_on_top)
 
     draw()
     poll()
+    follow_game()
     stay_on_top()
+    if not args.always_show:
+        print("The counter appears when the game is the active window.")
     print("Running. Close this console or press Ctrl+C here to quit.")
     root.mainloop()
 
@@ -618,6 +648,8 @@ def main():
     p.add_argument("--x", type=int, default=40)
     p.add_argument("--y", type=int, default=40)
     p.add_argument("--size", type=int, default=32)
+    p.add_argument("--always-show", action="store_true",
+                   help="show the counter even when the game isn't active")
     p.add_argument("--record", action="store_true", help="save the whole session to a WAV")
     p.add_argument("--device", help="only listen to outputs whose name contains this")
     p.add_argument("--separate", action="store_true",
